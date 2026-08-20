@@ -12,10 +12,6 @@ This folder is configured for the Live Server extension on port `5500` using a c
 
 If the computer gets a new Wi-Fi address, regenerate the certificate for its new address and update this section.
 
-## Routes
-
-- `/` — Cardboard camera viewer
-- `/art/` — prepared art-experience canvas
 
 ## Notes
 
