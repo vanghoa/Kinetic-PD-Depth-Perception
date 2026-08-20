@@ -1,0 +1,10 @@
+{
+  "liveServer.settings.host": "0.0.0.0",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.useLocalIp": true,
+  "liveServer.settings.https": {
+    "enable": true,
+    "cert": "C:\\Users\\baoan\\OneDrive\\Documents\\vanghoa\\PD test depth glass\\.certs\\lan-cert.pem",
+    "key": "C:\\Users\\baoan\\OneDrive\\Documents\\vanghoa\\PD test depth glass\\.certs\\lan-key.pem"
+  }
+}
