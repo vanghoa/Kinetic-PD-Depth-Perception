@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0e13" />
+    <title>Signal Loss — Call Demo</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap');
+      :root { --ink:#f2f3f5; --muted:#939bab; --line:rgba(255,255,255,.13); --acid:#c5ff52; --red:#ff5d64; --bg:#0c0e13; }
+      * { box-sizing:border-box; } body { margin:0; min-width:320px; min-height:100dvh; color:var(--ink); background:radial-gradient(ellipse at 50% 0%,#1b2431 0%,var(--bg) 54%); font-family:Manrope,Arial,sans-serif; }
+      .shell { width:min(100% - 40px,760px); min-height:100dvh; margin:auto; display:flex; flex-direction:column; padding:clamp(27px,7vh,75px) 0 28px; }.topline { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font:10px "DM Mono",monospace; letter-spacing:.13em; }.brand { display:flex; align-items:center; gap:9px; color:var(--acid); }.brand i { display:block; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; }.state { color:var(--ink); }
+      main { flex:1; display:grid; place-items:center; padding:45px 0; }.card { width:100%; padding:clamp(24px,5vw,44px); border:1px solid var(--line); border-radius:18px; background:rgba(12,15,21,.72); box-shadow:0 24px 80px rgba(0,0,0,.25); backdrop-filter:blur(20px); }.eyebrow { margin:0 0 11px; color:var(--acid); font:500 10px "DM Mono",monospace; letter-spacing:.17em; }.card h1 { max-width:540px; margin:0; font-size:clamp(37px,7vw,61px); line-height:.97; letter-spacing:-.065em; }.intro { max-width:525px; margin:20px 0 0; color:#b9c1cd; font-size:15px; line-height:1.65; }
+      .flow { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:36px; }.panel { min-height:225px; padding:22px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); }.panel.is-active { border-color:rgba(197,255,82,.45); box-shadow:inset 0 0 0 1px rgba(197,255,82,.08); }.panel h2 { margin:0 0 9px; font-size:17px; letter-spacing:-.035em; }.panel p { margin:0; color:var(--muted); font-size:12px; line-height:1.55; }.step { display:inline-block; margin-bottom:18px; color:var(--acid); font:500 10px "DM Mono",monospace; letter-spacing:.14em; }
+      button { border:0; cursor:pointer; font:700 12px Manrope,Arial,sans-serif; transition:transform .16s,background .16s; } button:active { transform:scale(.98); } button:disabled { cursor:not-allowed; opacity:.48; }.primary,.secondary { width:100%; min-height:45px; margin-top:20px; border-radius:8px; }.primary { color:#101606; background:var(--acid); }.secondary { color:var(--ink); background:#27303d; }.copy-row { display:flex; gap:8px; margin-top:17px; }.copy-row input { min-width:0; flex:1; height:38px; padding:0 10px; border:1px solid var(--line); border-radius:6px; color:#bdc8d5; background:#111722; font:10px "DM Mono",monospace; }.copy-row button { width:70px; border-radius:6px; color:var(--acid); background:#202a35; font-size:10px; }.receiver-link { display:none; }.receiver-link.show { display:block; }
+      .call-card { display:none; margin-top:14px; padding:18px; border:1px solid rgba(197,255,82,.36); border-radius:11px; background:rgba(197,255,82,.06); }.call-card.show { display:block; }.call-card strong { font-size:14px; }.call-card p { margin:5px 0 0; color:#c6d0bb; font-size:11px; }.call-actions { display:flex; gap:9px; }.call-actions button { width:auto; flex:1; margin-top:15px; }.decline { color:#ffacb0; background:#3a2026; }
+      .effects { display:flex; align-items:center; justify-content:space-between; gap:17px; margin-top:28px; padding-top:23px; border-top:1px solid var(--line); }.effects h2 { margin:0; font-size:15px; }.effects p { margin:4px 0 0; color:var(--muted); font-size:11px; }.switch { flex:none; display:flex; align-items:center; gap:9px; color:#c6cdd7; font:11px "DM Mono",monospace; cursor:pointer; }.switch input { position:absolute; opacity:0; }.switch span { width:42px; height:24px; padding:3px; border-radius:20px; background:#374150; transition:.2s; }.switch span:after { content:""; display:block; width:18px; height:18px; border-radius:50%; background:#aeb7c4; transition:.2s; }.switch input:checked + span { background:#587a29; }.switch input:checked + span:after { transform:translateX(18px); background:var(--acid); }
+      .status { display:flex; align-items:center; gap:9px; margin-top:21px; min-height:19px; color:#aeb8c6; font:11px "DM Mono",monospace; }.status i { width:7px; height:7px; border-radius:50%; background:#596677; }.status.live i { background:var(--acid); box-shadow:0 0 10px var(--acid); }.status.error { color:#ff9da2; }.status.error i { background:var(--red); }.end { display:none; margin:17px auto 0; padding:10px 18px; border-radius:7px; color:#ffb5b9; background:transparent; border:1px solid rgba(255,93,100,.45); }.end.show { display:block; }.footnote { margin:18px 0 0; color:#687487; font-size:10px; line-height:1.55; text-align:center; }
+      footer { color:#687487; font:10px "DM Mono",monospace; letter-spacing:.1em; text-align:center; } @media (max-width:600px) { .shell { width:min(100% - 28px,760px); padding-top:25px; }.flow { grid-template-columns:1fr; }.panel { min-height:auto; }.card { padding:24px; }.effects { align-items:flex-start; }.intro { font-size:14px; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topline"><span class="brand"><i></i>SIGNAL LOSS</span><span class="state" id="peerState">CONNECTING</span></header>
+      <main>
+        <section class="card">
+          <p class="eyebrow">TWO-PERSON AUDIO EXPERIMENT</p>
+          <h1>Call with altered reception.</h1>
+          <p class="intro">One participant receives a deliberately quiet, distorted version of the live call. The other hears the normal signal.</p>
+
+          <div class="flow">
+            <section class="panel" id="receivePanel">
+              <span class="step">01 / RECEIVE</span>
+              <h2>Wait for a call</h2>
+              <p>Make a private receiver link, then send it to the person who will call you.</p>
+              <button class="primary" id="makeLink" disabled>Create receiver link</button>
+              <div class="receiver-link" id="receiverLink">
+                <div class="copy-row"><input id="linkField" readonly aria-label="Receiver link" /><button id="copyLink">Copy</button></div>
+              </div>
+            </section>
+            <section class="panel" id="callPanel">
+              <span class="step">02 / CALL</span>
+              <h2>Start the call</h2>
+              <p id="callDescription">Open a receiver link to call that person.</p>
+              <button class="secondary" id="callButton" disabled>Start audio call</button>
+            </section>
+          </div>
+
+          <section class="call-card" id="incomingCard" aria-live="polite">
+            <strong>Incoming audio call</strong>
+            <p id="callerName">A participant wants to connect.</p>
+            <div class="call-actions"><button class="primary" id="acceptButton">Accept call</button><button class="secondary decline" id="declineButton">Decline</button></div>
+          </section>
+
+          <section class="effects">
+            <div><h2>Altered reception</h2><p>Lower volume and analogue-style distortion on this device’s incoming audio.</p></div>
+            <label class="switch"><input type="checkbox" id="impairment" checked /><span></span><b id="effectLabel">ON</b></label>
+          </section>
+          <div class="status" id="status"><i></i><span>Preparing a secure call channel…</span></div>
+          <button class="end" id="endButton">End call</button>
+          <p class="footnote">Microphone-only demo. Uses WebRTC for the call and a public signalling service for setup—suitable for testing, not confidential conversations.</p>
+        </section>
+      </main>
+      <footer>WEBRTC / AUDIO IMPAIRMENT TEST</footer>
+    </div>
+    <audio id="remoteAudio" autoplay playsinline></audio>
+    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script>
+      (() => {
+        const $ = (selector) => document.querySelector(selector);
+        const peerState = $('#peerState'), makeLink = $('#makeLink'), receiverLink = $('#receiverLink'), linkField = $('#linkField');
+        const callButton = $('#callButton'), callDescription = $('#callDescription'), incomingCard = $('#incomingCard'), callerName = $('#callerName');
+        const impairment = $('#impairment'), effectLabel = $('#effectLabel'), status = $('#status'), endButton = $('#endButton'), remoteAudio = $('#remoteAudio');
+        const receivePanel = $('#receivePanel'), callPanel = $('#callPanel');
+        const roomTarget = new URLSearchParams(location.search).get('call');
+        let peer, activeCall, pendingCall, localStream, audioContext, audioGraph;
+
+        function setStatus(message, type = '') { status.className = `status ${type}`; status.querySelector('span').textContent = message; }
+        function setPanels(mode) { receivePanel.classList.toggle('is-active', mode === 'receive'); callPanel.classList.toggle('is-active', mode === 'call'); }
+        function getCurve(amount = 250) {
+          const samples = 44100, curve = new Float32Array(samples), degree = Math.PI / 180;
+          for (let i = 0; i < samples; i++) { const x = i * 2 / samples - 1; curve[i] = (3 + amount) * x * 20 * degree / (Math.PI + amount * Math.abs(x)); }
+          return curve;
+        }
+        async function activateAudio() {
+          if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioContext.state !== 'running') await audioContext.resume();
+        }
+        async function getMic() {
+          if (localStream) return localStream;
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+          return localStream;
+        }
+        function updateEffect() {
+          const enabled = impairment.checked;
+          effectLabel.textContent = enabled ? 'ON' : 'OFF';
+          if (audioGraph) {
+            audioGraph.gain.gain.setTargetAtTime(enabled ? 0.27 : 1, audioContext.currentTime, 0.025);
+            audioGraph.distortion.curve = enabled ? getCurve() : null;
+          }
+        }
+        async function playProcessedRemote(stream) {
+          await activateAudio();
+          if (audioGraph) { try { audioGraph.source.disconnect(); } catch (_) {} }
+          const source = audioContext.createMediaStreamSource(stream);
+          const gain = audioContext.createGain();
+          const distortion = audioContext.createWaveShaper();
+          distortion.oversample = '4x';
+          const output = audioContext.createMediaStreamDestination();
+          source.connect(gain).connect(distortion).connect(output);
+          audioGraph = { source, gain, distortion };
+          updateEffect();
+          remoteAudio.srcObject = output.stream;
+          try { await remoteAudio.play(); } catch (_) { setStatus('Tap Start audio call or Accept again to enable sound.', 'error'); }
+        }
+        function wireCall(call) {
+          activeCall = call;
+          call.on('stream', (stream) => { playProcessedRemote(stream); setStatus('Call connected · altered reception is local to this device.', 'live'); endButton.classList.add('show'); incomingCard.classList.remove('show'); });
+          call.on('close', () => finishCall('Call ended.'));
+          call.on('error', () => finishCall('The call connection was interrupted.'));
+        }
+        function finishCall(message) {
+          remoteAudio.srcObject = null;
+          if (audioGraph) { try { audioGraph.source.disconnect(); } catch (_) {} audioGraph = null; }
+          localStream?.getTracks().forEach((track) => track.stop()); localStream = undefined; activeCall = undefined; pendingCall = undefined;
+          incomingCard.classList.remove('show'); endButton.classList.remove('show');
+          setStatus(message); setPanels(roomTarget ? 'call' : 'receive');
+        }
+        function receiverUrl() { const url = new URL(location.href); url.search = ''; url.searchParams.set('call', peer.id); return url.href; }
+        function configureMode() {
+          if (roomTarget) {
+            impairment.checked = false; updateEffect(); setPanels('call');
+            callDescription.textContent = 'This link connects you to a waiting participant.';
+            callButton.disabled = false; callButton.textContent = 'Start audio call';
+          } else { setPanels('receive'); makeLink.disabled = false; peerState.textContent = 'READY'; setStatus('Ready to receive a call. Create a private link to invite someone.', 'live'); }
+        }
+        function startPeer() {
+          if (!window.Peer) { setStatus('Could not load the call service. Check your connection and reload.', 'error'); peerState.textContent = 'OFFLINE'; return; }
+          peer = new Peer();
+          peer.on('open', configureMode);
+          peer.on('call', (call) => {
+            if (activeCall || pendingCall) { call.close(); return; }
+            pendingCall = call; callerName.textContent = `Call request from ${call.peer.slice(0, 8)}…`; incomingCard.classList.add('show'); setPanels('receive'); setStatus('Incoming call—choose whether to accept.', 'live');
+          });
+          peer.on('error', (error) => { setStatus(`Call service error: ${error.type || 'connection failed'}. Reload to try again.`, 'error'); peerState.textContent = 'OFFLINE'; });
+          peer.on('disconnected', () => { peerState.textContent = 'RECONNECTING'; peer.reconnect(); });
+        }
+        makeLink.addEventListener('click', () => { linkField.value = receiverUrl(); receiverLink.classList.add('show'); makeLink.textContent = 'Receiver link ready'; });
+        $('#copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(linkField.value); $('#copyLink').textContent = 'Copied'; setTimeout(() => $('#copyLink').textContent = 'Copy', 1500); } catch (_) { linkField.select(); document.execCommand('copy'); } });
+        callButton.addEventListener('click', async () => {
+          try { await activateAudio(); const stream = await getMic(); const call = peer.call(roomTarget, stream); wireCall(call); callButton.disabled = true; callButton.textContent = 'Calling…'; setStatus('Calling the waiting participant…', 'live'); }
+          catch (_) { setStatus('Microphone access is required to start the call.', 'error'); }
+        });
+        $('#acceptButton').addEventListener('click', async () => { try { await activateAudio(); const stream = await getMic(); wireCall(pendingCall); pendingCall.answer(stream); setStatus('Connecting audio…', 'live'); } catch (_) { setStatus('Microphone access is required to accept the call.', 'error'); } });
+        $('#declineButton').addEventListener('click', () => { pendingCall?.close(); pendingCall = undefined; incomingCard.classList.remove('show'); setStatus('Call declined.'); });
+        impairment.addEventListener('change', updateEffect);
+        endButton.addEventListener('click', () => { activeCall?.close(); finishCall('Call ended.'); });
+        window.addEventListener('pagehide', () => { activeCall?.close(); localStream?.getTracks().forEach((track) => track.stop()); peer?.destroy(); });
+        startPeer();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,7 +1,6 @@
 const landing = document.querySelector('#landing');
 const viewer = document.querySelector('#viewer');
 const startButton = document.querySelector('#startButton');
-const closeButton = document.querySelector('#closeButton');
 const videos = [...document.querySelectorAll('video')];
 const zoom = document.querySelector('#zoom');
 const alignment = document.querySelector('#alignment');
@@ -13,7 +12,6 @@ const blurOutput = document.querySelector('#blurOutput');
 const zoomHint = document.querySelector('#zoomHint');
 const controls = document.querySelector('#controls');
 const controlFab = document.querySelector('#controlFab');
-const fullscreenButton = document.querySelector('#fullscreenButton');
 const toast = document.querySelector('#toast');
 let stream;
 let toastTimer;
@@ -100,7 +98,6 @@ function stopCamera() {
 }
 
 startButton.addEventListener('click', startCamera);
-closeButton.addEventListener('click', stopCamera);
 zoom.addEventListener('input', updateZoom);
 alignment.addEventListener('input', updateAlignment);
 blur.addEventListener('input', updateBlur);
@@ -112,10 +109,6 @@ function toggleControls(force) {
   controlFab.setAttribute('aria-label', open ? 'Close test controls' : 'Open test controls');
 }
 controlFab.addEventListener('click', () => toggleControls());
-fullscreenButton.addEventListener('click', async () => {
-  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); }
-  catch (_) { showToast('Fullscreen is managed by Safari on this device.'); }
-});
 window.addEventListener('pagehide', () => stream?.getTracks().forEach(track => track.stop()));
 paintRange(zoom);
 paintRange(alignment);
